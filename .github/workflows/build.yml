@@ -5,7 +5,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, ericmigi/blinix-mf]
     tags:
       - v*
   pull_request:
@@ -47,6 +47,7 @@ jobs:
           else
             VERSION="${{ github.ref_name }}"
           fi
+          VERSION="${VERSION//\//-}"
 
           cp twister-out/pt2*/zephyr/pblboot/boot/boot.default/zephyr/zephyr.hex \
              artifacts/pblboot-pt2-$VERSION.hex
