@@ -159,7 +159,8 @@ The bootloader validates both slots and selects firmware based on:
 
 Cyberdeck uses one internal raw firmware image at `[0x8000, 0x100000)`;
 the bootloader remains within the first 32 KiB. Normal, PRF and manufacturing
-PRF binaries retain their raw `.bin`/`.hex` format and platform ID 22.
+PRF binaries retain their raw `.bin`/`.hex` format and platform ID 24.
+Staged images with 22, the ID of early firmware, are refused.
 
 External SAFE occupies `[0, 0xff000)`, leaving MFG_INFO at
 `[0xff000, 0x100000)`. Scratch occupies `[0x100000, 0x200000)`.

@@ -73,7 +73,7 @@ static void test_description_and_identity(void)
 	payload[IMAGE_SIZE - 3] = 1;
 	payload[IMAGE_SIZE - 2] = 0;
 	assert(pb_firmware_validate_download(IMAGE_SIZE + 12) == -ENOEXEC);
-	payload[IMAGE_SIZE - 2] = 22;
+	payload[IMAGE_SIZE - 2] = 24;
 	payload[IMAGE_SIZE - 1] = 2;
 	assert(pb_firmware_validate_download(IMAGE_SIZE + 12) == -ENOEXEC);
 	payload[IMAGE_SIZE - 1] = 1;
@@ -276,6 +276,24 @@ static void test_cold_dirty_and_unsafe_source(void)
 	assert_no_internal_mutation();
 }
 
+static void test_legacy_platform(void)
+{
+	host_reset();
+	host_fill_image(0, IMAGE_SIZE, true);
+	host_external[12 + IMAGE_SIZE - 2] = 22;
+	refresh_crc(0, IMAGE_SIZE);
+	assert(pb_firmware_load_prf() == -ENOEXEC);
+	assert_no_internal_mutation();
+
+	/* A download too */
+	host_reset();
+	host_fill_image(HOST_SCRATCH_ADDR, IMAGE_SIZE, false);
+	host_external[HOST_SCRATCH_ADDR + 12 + IMAGE_SIZE - 2] = 22;
+	refresh_crc(HOST_SCRATCH_ADDR, IMAGE_SIZE);
+	assert(pb_firmware_validate_download(IMAGE_SIZE + 12) == -ENOEXEC);
+	assert_no_internal_mutation();
+}
+
 int main(void)
 {
 	test_description_and_identity();
@@ -290,6 +308,7 @@ int main(void)
 	test_corrupt_internal_readback_uses_safe();
 	test_recovery_after_interrupted_copy();
 	test_cold_dirty_and_unsafe_source();
+	test_legacy_platform();
 	puts("firmware production cases passed");
 	return 0;
 }

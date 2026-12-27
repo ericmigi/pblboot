@@ -173,7 +173,7 @@ void host_fill_image(uint32_t address, uint32_t length, bool recovery)
 	put_le32(payload, 0x20040000U);
 	put_le32(payload + 4, 0x00008011U);
 	payload[length - 3] = recovery ? 1 : 0;
-	payload[length - 2] = 22;
+	payload[length - 2] = 24;
 	payload[length - 1] = 1;
 	put_le32(header, 12);
 	put_le32(header + 4, length);
